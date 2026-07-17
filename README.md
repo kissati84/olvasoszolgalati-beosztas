@@ -2,7 +2,7 @@
 
 Szerver nélküli, böngészőben futó műszakbeosztó rendszer szakkönyvtári olvasószolgálathoz.
 
-**▶ [Interaktív demó]([(https://kissati84.github.io/olvasoszolgalati-beosztas/))** ← *(a link a saját címedre cserélendő)*
+**▶ [Interaktív demó](https://kissati84.github.io/olvasoszolgalati-beosztas/)**
 
 ---
 
