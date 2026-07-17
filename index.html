@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Olvasószolgálati beosztás — interaktív demó</title>
+<style>
+  :root{
+    --ink:#1c2733; --ink-soft:#4a5b6d; --line:#dde2e8; --paper:#eef1f3;
+    --card:#fff; --accent:#2b5f6b; --accent-soft:#e3eef0; --pm:#fff3d6; --pm-ink:#8a6d1a;
+    --sub:#f7e9ec; --sub-line:#c06b7d; --sub-ink:#8a2a3d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",-apple-system,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 70px}
+  header{text-align:center;margin-bottom:28px}
+  .mark{width:56px;height:56px;border-radius:15px;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 4px 14px rgba(43,95,107,.28)}
+  .mark svg{width:30px;height:30px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--ink-soft);font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:18px}
+  h2{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}
+  p{margin:0 0 12px}
+  .lead{font-size:15px}
+  .apps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+  .app{display:block;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:13px;padding:20px;transition:.18s ease}
+  .app:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+  .ico{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;margin-bottom:11px;transition:.18s ease}
+  .ico svg{width:23px;height:23px}
+  .ico-edit{background:var(--accent-soft);color:var(--accent)}
+  .ico-view{background:#eef2f4;color:#4a5b6d}
+  .app:hover .ico-edit{background:var(--accent);color:#fff}
+  .app:hover .ico-view{background:#4a5b6d;color:#fff}
+  .app .t{font-weight:700;font-size:15px;margin-bottom:4px;color:var(--accent)}
+  .app .d{font-size:13px;color:var(--ink-soft);line-height:1.5}
+  .steps{counter-reset:s;padding:0;list-style:none;margin:0}
+  .steps li{counter-increment:s;position:relative;padding-left:34px;margin-bottom:11px;font-size:14px}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .note{background:var(--accent-soft);border-left:3px solid var(--accent);padding:12px 15px;border-radius:0 8px 8px 0;font-size:13.5px;margin:14px 0}
+  .warn{background:#fdf3e7;border-left-color:#d69b4a}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-soft)}
+  .chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
+  .chip.pm{background:var(--pm);color:var(--pm-ink)}
+  .chip.sub{background:var(--sub);color:var(--sub-ink)}
+  footer{text-align:center;color:var(--ink-soft);font-size:12.5px;margin-top:26px}
+  code{background:#eef1f3;padding:1px 6px;border-radius:4px;font-size:12.5px}
+  @media(max-width:640px){ .apps{grid-template-columns:1fr} .wrap{padding:24px 14px 50px} h1{font-size:22px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="2.5"/>
+        <path d="M3 10h18M8 3v4M16 3v4"/>
+        <path d="M7.5 14h3M13.5 14h3M7.5 17.5h3" stroke-width="2.2"/>
+      </svg>
+    </div>
+    <h1>Olvasószolgálati beosztás</h1>
+    <div class="sub">Szerver nélküli, böngészőben futó műszakbeosztó rendszer szakkönyvtári olvasószolgálathoz</div>
+  </header>
+
+  <div class="card">
+    <p class="lead">Két összekapcsolt HTML-alkalmazás: az <b>osztályvezető</b> készíti a beosztást, a <b>kollégák</b> csak nézik. Nincs szerver, nincs adatbázis, nincs telepítés — a teljes rendszer két önálló HTML-fájl.</p>
+    <p style="margin:0"><b>Próbáld ki:</b> nyisd meg mindkettőt <b>külön fülön</b>, módosíts a szerkesztőben, és nézd, ahogy a nézet magától frissül.</p>
+  </div>
+
+  <div class="apps">
+    <a class="app" href="szerkeszto.html" target="_blank">
+      <div class="ico ico-edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 12.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h6"/>
+          <path d="M3 9h17M8 2.5v3M15 2.5v3"/>
+          <path d="M19.4 15.1 15 19.5l-2.6.6.6-2.6 4.4-4.4a1.4 1.4 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div class="t">Szerkesztő →</div>
+      <div class="d">Az osztályvezető felülete. Beosztás készítése, statisztika, helyettesítés, PDF. A demóban jelszó nélkül nyitva.</div>
+    </a>
+    <a class="app" href="nezet.html" target="_blank">
+      <div class="ico ico-view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.2 12S5.8 5.5 12 5.5 21.8 12 21.8 12 18.2 18.5 12 18.5 2.2 12 2.2 12z"/>
+          <circle cx="12" cy="12" r="3.2"/>
+        </svg>
+      </div>
+      <div class="t">Nézet →</div>
+      <div class="d">A kollégák felülete. Csak olvasható, automatikusan frissül, amikor az osztályvezető kiad egy módosítást.</div>
+    </a>
+  </div>
+
+  <div class="card">
+    <h2>Ajánlott próba (2 perc)</h2>
+    <ol class="steps">
+      <li>Nyisd meg <b>mindkét</b> appot külön fülön (a fenti gombokkal).</li>
+      <li>A <b>szerkesztőben</b> kattints egy sávban a <code>+ hozzáad</code> gombra, és válassz ki egy kollégát.</li>
+      <li>Kattints a <b>⬆ Közös mentés</b> gombra. Ha hiányos a nap, előbb figyelmeztet — válaszd a „Kiadás így"-t.</li>
+      <li>Válts át a <b>nézet</b> fülre: a beosztás megjelent, sárga értesítő sávval.</li>
+      <li>Módosíts újra a szerkesztőben és adj ki: a nézetben most <b>csak a megváltozott sáv világít sárgán</b>.</li>
+    </ol>
+    <div class="note">
+      <b>Mit érdemes még megnézni:</b> a <b>Havi</b> fül (áttekintés), az <b>Előző hét másolása</b>, az <b>Ismétlődő minta</b>,
+      a délutáni sáv választójában az <b>arányosság-jelzés</b>, és a <b>PDF</b> export.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Mit old meg a rendszer?</h2>
+    <table>
+      <tr><th style="width:34%">Funkció</th><th>Leírás</th></tr>
+      <tr><td><b>Ügyeleti minimum</b></td><td>Naponta 2 fő a beiratkozáson és 2 fő a tájékoztatáson, két műszakban (8–16 és 12–20). A rendszer jelzi, ha nincs meg.</td></tr>
+      <tr><td><b>Helyettesítés</b> <span class="chip sub">⇄</span></td><td>Ha a beiratkozáson csak 1 fő elérhető, a rendszer felajánlja a tájékoztatás kollégáit helyettesnek, és ezt vizuálisan jelöli.</td></tr>
+      <tr><td><b>Háttérmunka</b></td><td>Automatikusan mutatja, ki van bent, de nincs ügyeletben. Kézzel felülbírálható.</td></tr>
+      <tr><td><b>Arányosság</b> <span class="chip pm">délután</span></td><td>A délutáni választóban látszik, ki hányszor volt délutános, és a legkevesebbet délutánozó kerül előre.</td></tr>
+      <tr><td><b>Változás-jelzés</b></td><td>Csak az világít sárgán 1 napig, ami az utoljára <i>kiadott</i> beosztáshoz képest változott — a készítés közbeni munka nem.</td></tr>
+      <tr><td><b>Szabadság</b></td><td>Éves Excel-táblázatból tölthető (<code>1</code> = szabadság, <code>B</code> = betegség). A kódok nem jelennek meg, csak elérhetőségként hatnak.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Hogyan működik szinkron szerver nélkül?</h2>
+    <p><b>Éles telepítésben:</b> a szerkesztő az osztályvezető gépén fut, és a beosztást egy kis adatfájlba (<code>beosztas_adat.js</code>) írja a <b>közös hálózati mappába</b>. A nézet app ugyanabban a mappában van, és ezt a fájlt olvassa pár másodpercenként — így a kollégák gombnyomás nélkül látják a frissítést. Chrome/Edge alatt a szerkesztő a Fájlrendszer-hozzáférés API-val közvetlenül a közös mappába ír.</p>
+    <div class="note warn">
+      <b>Ebben a demóban</b> nincs közös hálózati mappa (a GitHub Pages statikus tárhely, nem írható). Ezért a demó a böngésző
+      <code>localStorage</code> + <code>storage</code> eseményén keresztül szinkronizál a két fül között. <b>A felhasználói élmény azonos</b>, csak az
+      adatátvitel csatornája más. Ezért működik a demó csak <b>ugyanabban a böngészőben, két fülön</b>.
+    </div>
+  </div>
+
+  <footer>
+    A demó nem tartalmaz valós személyes adatot — a nevek és a szabadságadatok kitaláltak.<br>
+    Az appok telefonon és tableten is használhatók.
+  </footer>
+</div>
+</body>
+</html>
